@@ -4,7 +4,8 @@
    Ported from the Munich template; repainted to Cambridge's actual
    brand (sourced from the live jivamukticambridge.co.uk — navy + cream):
    brand #364796 (Nebulas navy — the dominant brand colour, used in the
-   wordmark, nav, headings & CTAs), light-200 #f9e4d9 (warm cream),
+   wordmark, nav, headings & CTAs), light-200 #e8e9df (sage-grey — the
+   real base bg + light-on-navy colour, sourced from the live old site),
    secondary #7880a9 (dusty slate-blue), tertiary #0d3333 (deep teal),
    dark-900 #1a1a1a, dark-800 #323335. Font unchanged: Montserrat.
    ════════════════════════════════════════════════════════════ */
@@ -115,7 +116,7 @@
   --focus--offset-outer: .1875rem;
   --swatch--light-100: white;
   --swatch--light-100-o20: color-mix(in srgb, var(--swatch--light-100) 20%, var(--swatch--dark-900));
-  --swatch--light-200: #f9e4d9;
+  --swatch--light-200: #e8e9df;
   --swatch--dark-800: #323335;
   --swatch--dark-900-o20: color-mix(in srgb, var(--swatch--dark-900) 20%, var(--swatch--light-200));
   --swatch--brand-100: color-mix(in srgb, var(--swatch--brand-500), white 80%);

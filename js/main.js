@@ -175,6 +175,42 @@
   }
 
   /* ========================================================================
+     4b. MOBILE NAVIGATION (self-contained — static export lacks Webflow IX)
+     ======================================================================== */
+
+  function initMobileNav() {
+    var wrap = document.querySelector('.nav_mobile_wrap');
+    if (!wrap) return;
+    var menu = wrap.querySelector('.nav_mobile_menu_wrap');
+
+    // Hamburger toggles the whole panel.
+    wrap.querySelectorAll('.nav_button_wrap').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        wrap.classList.toggle('is-menu-open');
+      });
+    });
+
+    if (!menu) return;
+
+    // Each dropdown group expands/collapses in place (accordion).
+    menu.querySelectorAll('.nav_dropdown_component .w-dropdown-toggle').forEach(function (toggle) {
+      toggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle.closest('.nav_dropdown_component').classList.toggle('is-dd-open');
+      });
+    });
+
+    // Tapping a real link closes the menu.
+    menu.querySelectorAll('a[href]').forEach(function (link) {
+      if (link.classList.contains('w-dropdown-toggle')) return;
+      link.addEventListener('click', function () {
+        wrap.classList.remove('is-menu-open');
+      });
+    });
+  }
+
+  /* ========================================================================
      INIT
      ======================================================================== */
 
@@ -184,6 +220,7 @@
     initHorizontalToggle();
     initContactForm();
     initGutscheinModal();
+    initMobileNav();
   });
 
 })();

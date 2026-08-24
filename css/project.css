@@ -4,6 +4,14 @@
    specific needs (e.g. two-studio schedule, Munich-only components).
    All properties must be longhand. Add classes as /components
    and /build-page surface gaps the framework doesn't cover.
+
+   BORDER-RADIUS SCALE (concentric — radius tracks element size):
+     • Large surfaces  → var(--radius--main)   (cards, media masks,
+       containers, accordion rows, dialogs)
+     • Nested controls → var(--radius--small)  (inputs, tabs, small
+       buttons, thumbnails, tags, accordion date-tab)
+     • Pills / avatars / icon-buttons → var(--radius--round)
+   Never hardcode radius literals (8px, 100vw, …) — always use a token.
    ═══════════════════════════════════════════ */
 
 /* ── Navbar ─────────────────────────────── */
@@ -40,6 +48,31 @@
 @media (max-width: 991px) {
     .nav_menu_trigger { display: inline-flex; }
     .nav_links_wrap { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile / tablet navigation — ported from the Munich fix.
+   The static export ships without Webflow's IX runtime, so Webflow's own
+   `.w-nav[data-collapse='all'] .w-nav-menu { display: none }` is never lifted
+   when the overlay opens, and the `@media (max-width: 991px)` rule above hides
+   `.nav_links_wrap`. Result: tapping the hamburger opened an empty overlay.
+   These rules + the initMobileNav() handler in main.js drive the panel with
+   plain classes instead.
+   -------------------------------------------------------------------------- */
+.nav_mobile_wrap.is-menu-open .nav_mobile_menu_wrap {
+    display: block;
+    /* Webflow moves this into a full-width .w-nav-overlay; match the navbar
+       pill's width + centering so the panel keeps equal gutters instead of
+       floating right. */
+    float: none;
+    width: calc(100% - var(--nav--spacing-outer-horizontal) * 2);
+    max-width: var(--nav--max-width-outer);
+    margin-left: auto;
+    margin-right: auto;
+}
+.nav_mobile_menu_wrap .nav_links_wrap {
+    display: flex;
+    flex-direction: column;
 }
 
 /* ── Footer ─────────────────────────────── */
@@ -476,10 +509,10 @@
     border-right-color: var(--_theme---border);
     border-bottom-color: var(--_theme---border);
     border-left-color: var(--_theme---border);
-    border-top-left-radius: 100vw;
-    border-top-right-radius: 100vw;
-    border-bottom-left-radius: 100vw;
-    border-bottom-right-radius: 100vw;
+    border-top-left-radius: var(--radius--round);
+    border-top-right-radius: var(--radius--round);
+    border-bottom-left-radius: var(--radius--round);
+    border-bottom-right-radius: var(--radius--round);
     cursor: pointer;
     transition-property: background-color, color;
     transition-duration: 200ms;
@@ -640,10 +673,10 @@
     border-right-color: var(--_theme---border);
     border-bottom-color: var(--_theme---border);
     border-left-color: var(--_theme---border);
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
+    border-top-left-radius: var(--radius--small);
+    border-top-right-radius: var(--radius--small);
+    border-bottom-left-radius: var(--radius--small);
+    border-bottom-right-radius: var(--radius--small);
     text-decoration-line: none;
     transition-property: background-color, color, border-color;
     transition-duration: 200ms;
@@ -927,4 +960,1211 @@
 }
 .marquee_element.is-marquee .marquee-clone {
     pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   EVENT ACCORDION — dated <details> list for the Events page.
+   Native <details>/<summary>, no JS. Restyled from the standalone
+   JYC widget into the Cambridge system: Montserrat (inherited),
+   theme border + brand-navy ink, --radius--small corners,
+   button_main CTAs. Sits on the light (cream) theme.
+   ══════════════════════════════════════════════════════════════ */
+.event_accordion_list {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--_spacing---space--3-16px);
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.event_accordion {
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: var(--_theme---border);
+    border-right-color: var(--_theme---border);
+    border-bottom-color: var(--_theme---border);
+    border-left-color: var(--_theme---border);
+    border-top-left-radius: var(--radius--main);
+    border-top-right-radius: var(--radius--main);
+    border-bottom-right-radius: var(--radius--main);
+    border-bottom-left-radius: var(--radius--main);
+    background-color: transparent;
+}
+.event_accordion_trigger {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: var(--_spacing---space--4-24px);
+    padding-top: var(--_spacing---space--3-16px);
+    padding-right: var(--_spacing---space--4-24px);
+    padding-bottom: var(--_spacing---space--3-16px);
+    padding-left: var(--_spacing---space--4-24px);
+    cursor: pointer;
+    list-style-type: none;
+}
+.event_accordion_trigger::-webkit-details-marker { display: none; }
+.event_accordion_trigger:focus-visible {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--swatch--brand-500);
+    outline-offset: -2px;
+}
+
+/* date tab — carries the chronology */
+.event_accordion_date {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    row-gap: 3px;
+    width: 3.5rem;
+    padding-top: var(--_spacing---space--2-12px);
+    padding-bottom: var(--_spacing---space--2-12px);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: var(--_theme---border);
+    border-right-color: var(--_theme---border);
+    border-bottom-color: var(--_theme---border);
+    border-left-color: var(--_theme---border);
+    border-top-left-radius: var(--radius--small);
+    border-top-right-radius: var(--radius--small);
+    border-bottom-right-radius: var(--radius--small);
+    border-bottom-left-radius: var(--radius--small);
+    color: var(--swatch--brand-500);
+    text-align: center;
+}
+.event_accordion_date_label {
+    font-size: 0.625rem;
+    line-height: 1;
+    letter-spacing: var(--_typography---letter-spacing--wider);
+    text-transform: uppercase;
+}
+.event_accordion_date_num {
+    font-size: 1.5rem;
+    font-weight: var(--_typography---font--primary-bold);
+    line-height: 1;
+}
+.event_accordion_date.is-ongoing .event_accordion_date_num {
+    font-size: 0.625rem;
+    font-weight: var(--_typography---font--primary-medium);
+    letter-spacing: var(--_typography---letter-spacing--wide);
+    text-transform: uppercase;
+}
+
+/* thumbnail */
+.event_accordion_thumb {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: cover;
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: var(--_theme---border);
+    border-right-color: var(--_theme---border);
+    border-bottom-color: var(--_theme---border);
+    border-left-color: var(--_theme---border);
+    border-top-left-radius: var(--radius--small);
+    border-top-right-radius: var(--radius--small);
+    border-bottom-right-radius: var(--radius--small);
+    border-bottom-left-radius: var(--radius--small);
+}
+
+/* title stack */
+.event_accordion_titles {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: auto;
+    display: flex;
+    flex-direction: column;
+    row-gap: 3px;
+    min-width: 0;
+}
+.event_accordion_tag {
+    margin-top: 0;
+    margin-bottom: 0;
+    color: var(--swatch--brand-500);
+    letter-spacing: var(--_typography---letter-spacing--wide);
+    text-transform: uppercase;
+}
+.event_accordion_title {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.event_accordion_meta {
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0.75;
+}
+
+/* "More info" + chevron */
+.event_accordion_more {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: var(--_spacing---space--2-12px);
+    color: var(--swatch--brand-500);
+}
+.event_accordion_more_label {
+    letter-spacing: var(--_typography---letter-spacing--wide);
+    text-transform: uppercase;
+}
+.event_accordion_icon {
+    display: inline-flex;
+    width: 1.25rem;
+    height: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    transition-property: transform;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+.event_accordion[open] .event_accordion_icon { transform: rotate(180deg); }
+
+/* expanded body */
+.event_accordion_body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: var(--_spacing---space--4-24px);
+    padding-top: 0;
+    padding-right: var(--_spacing---space--4-24px);
+    padding-bottom: var(--_spacing---space--5-32px);
+    padding-left: calc(var(--_spacing---space--4-24px) + 3.5rem + var(--_spacing---space--4-24px));
+}
+.event_accordion_desc {
+    margin-top: 0;
+    margin-bottom: 0;
+    max-width: 60ch;
+}
+
+@media (max-width: 767px) {
+    .event_accordion_thumb { display: none; }
+    .event_accordion_more_label { display: none; }
+}
+@media (max-width: 478px) {
+    .event_accordion_trigger { column-gap: var(--_spacing---space--3-16px); }
+    .event_accordion_body {
+        padding-left: var(--_spacing---space--4-24px);
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SHOP — studio shop draft (shop.html).
+   Product grid + placeholder media tiles + client-side cart
+   (floating trigger, slide-in drawer, localStorage). All colors
+   ride the theme tokens; radius follows the concentric scale
+   (cards → main, thumbs/controls → small, pills/icon-btns → round).
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Category filter chips ── */
+.shop_filter_wrap {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: var(--_spacing---space--2-12px);
+    row-gap: var(--_spacing---space--2-12px);
+    justify-content: center;
+    margin-bottom: var(--_spacing---space--6-40px);
+}
+.shop_filter_chip {
+    padding-top: 0.5rem;
+    padding-right: 1.125rem;
+    padding-bottom: 0.5rem;
+    padding-left: 1.125rem;
+    background-color: var(--_theme---button-secondary--background);
+    color: var(--_theme---button-secondary--text);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: var(--_theme---button-secondary--border);
+    border-right-color: var(--_theme---button-secondary--border);
+    border-bottom-color: var(--_theme---button-secondary--border);
+    border-left-color: var(--_theme---button-secondary--border);
+    border-top-left-radius: var(--radius--round);
+    border-top-right-radius: var(--radius--round);
+    border-bottom-right-radius: var(--radius--round);
+    border-bottom-left-radius: var(--radius--round);
+    cursor: pointer;
+    transition-property: background-color, color, border-color;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+.shop_filter_chip:hover,
+.shop_filter_chip:focus-visible {
+    border-top-color: var(--swatch--brand-500);
+    border-right-color: var(--swatch--brand-500);
+    border-bottom-color: var(--swatch--brand-500);
+    border-left-color: var(--swatch--brand-500);
+}
+.shop_filter_chip.is-active {
+    background-color: var(--swatch--brand-500);
+    color: var(--swatch--brand-text);
+    border-top-color: var(--swatch--brand-500);
+    border-right-color: var(--swatch--brand-500);
+    border-bottom-color: var(--swatch--brand-500);
+    border-left-color: var(--swatch--brand-500);
+    cursor: default;
+}
+
+/* ── Product grid (blog_grid rhythm: 3 → 2 → 1 columns) ── */
+.shop_grid {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--site--gutter);
+    row-gap: var(--_spacing---space--6-40px);
+}
+.product_card {
+    flex-grow: 0;
+    flex-shrink: 1;
+    flex-basis: calc((100% - 2 * var(--site--gutter)) / 3);
+    min-width: 16rem;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--_theme---background-2);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: var(--_theme---border);
+    border-right-color: var(--_theme---border);
+    border-bottom-color: var(--_theme---border);
+    border-left-color: var(--_theme---border);
+    border-top-left-radius: var(--radius--main);
+    border-top-right-radius: var(--radius--main);
+    border-bottom-right-radius: var(--radius--main);
+    border-bottom-left-radius: var(--radius--main);
+    overflow-x: hidden;
+    overflow-y: hidden;
+}
+.product_card.is-hidden { display: none; }
+
+/* placeholder media tile — replace with real product photos later */
+.product_card_media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    row-gap: var(--_spacing---space--1-8px);
+    background-color: var(--_theme---background-skeleton);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--_theme---border);
+}
+/* real product photo — fills the placeholder media tile */
+.product_card_photo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+.product_card_media_glyph {
+    font-size: 3.5rem;
+    font-weight: var(--_typography---font--primary-bold);
+    line-height: 1;
+    opacity: 0.14;
+}
+.product_card_media_label {
+    letter-spacing: var(--_typography---letter-spacing--wider);
+    text-transform: uppercase;
+    opacity: 0.45;
+}
+.product_card_badge {
+    position: absolute;
+    top: var(--_spacing---space--2-12px);
+    left: var(--_spacing---space--2-12px);
+    padding-top: 0.25rem;
+    padding-right: 0.75rem;
+    padding-bottom: 0.25rem;
+    padding-left: 0.75rem;
+    background-color: var(--swatch--brand-500);
+    color: var(--swatch--brand-text);
+    border-top-left-radius: var(--radius--round);
+    border-top-right-radius: var(--radius--round);
+    border-bottom-right-radius: var(--radius--round);
+    border-bottom-left-radius: var(--radius--round);
+    letter-spacing: var(--_typography---letter-spacing--wide);
+    text-transform: uppercase;
+}
+.product_card_body {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--_spacing---space--1-8px);
+    padding-top: var(--_spacing---space--4-24px);
+    padding-right: var(--_spacing---space--4-24px);
+    padding-bottom: var(--_spacing---space--4-24px);
+    padding-left: var(--_spacing---space--4-24px);
+    flex-grow: 1;
+}
+.product_card_category {
+    margin-top: 0;
+    margin-bottom: 0;
+    color: var(--swatch--brand-500);
+    letter-spacing: var(--_typography---letter-spacing--wide);
+    text-transform: uppercase;
+}
+.product_card_name { margin-top: 0; margin-bottom: 0; }
+.product_card_desc { margin-top: 0; margin-bottom: 0; opacity: 0.85; }
+.product_card_footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--_spacing---space--3-16px);
+    margin-top: auto;
+    padding-top: var(--_spacing---space--3-16px);
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--_theme---border);
+}
+.product_card_price { margin-top: 0; margin-bottom: 0; }
+.product_card_add {
+    padding-top: 0.625rem;
+    padding-right: 1.125rem;
+    padding-bottom: 0.625rem;
+    padding-left: 1.125rem;
+    background-color: var(--_theme---button-primary--background);
+    color: var(--_theme---button-primary--text);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-top-left-radius: var(--radius--small);
+    border-top-right-radius: var(--radius--small);
+    border-bottom-right-radius: var(--radius--small);
+    border-bottom-left-radius: var(--radius--small);
+    font-weight: var(--_typography---font--primary-medium);
+    cursor: pointer;
+    transition-property: background-color, color;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+.product_card_add:hover,
+.product_card_add:focus-visible {
+    background-color: var(--_theme---button-primary--background-hover);
+    color: var(--_theme---button-primary--text-hover);
+}
+
+/* ── Floating cart trigger ── */
+.cart_fab {
+    position: fixed;
+    right: var(--site--margin);
+    bottom: var(--site--margin);
+    z-index: 1090;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    background-color: var(--swatch--brand-500);
+    color: var(--swatch--brand-text);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-top-left-radius: var(--radius--round);
+    border-top-right-radius: var(--radius--round);
+    border-bottom-right-radius: var(--radius--round);
+    border-bottom-left-radius: var(--radius--round);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--swatch--dark-900) 30%, transparent);
+    cursor: pointer;
+    transition-property: background-color, transform;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+.cart_fab:hover,
+.cart_fab:focus-visible {
+    background-color: var(--swatch--brand-600);
+    transform: translateY(-2px);
+}
+.cart_fab_icon {
+    display: inline-flex;
+    width: 1.5rem;
+    height: 1.5rem;
+}
+.cart_fab_count {
+    position: absolute;
+    top: -0.375rem;
+    right: -0.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-right: 0.375rem;
+    padding-left: 0.375rem;
+    background-color: var(--swatch--dark-900);
+    color: var(--swatch--light-200);
+    border-top-left-radius: var(--radius--round);
+    border-top-right-radius: var(--radius--round);
+    border-bottom-right-radius: var(--radius--round);
+    border-bottom-left-radius: var(--radius--round);
+    font-size: 0.75rem;
+    font-weight: var(--_typography---font--primary-bold);
+    line-height: 1;
+}
+.cart_fab_count.is-empty { display: none; }
+
+/* ── Cart drawer ── */
+.cart_backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1190;
+    background-color: color-mix(in srgb, var(--swatch--dark-900) 50%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition-property: opacity;
+    transition-duration: 300ms;
+    transition-timing-function: ease;
+}
+.cart_backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+.cart_drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    width: 26rem;
+    max-width: 100%;
+    background-color: var(--_theme---background);
+    color: var(--_theme---text);
+    border-left-width: 1px;
+    border-left-style: solid;
+    border-left-color: var(--_theme---border);
+    box-shadow: -12px 0 40px color-mix(in srgb, var(--swatch--dark-900) 25%, transparent);
+    transform: translateX(105%);
+    transition-property: transform;
+    transition-duration: 300ms;
+    transition-timing-function: ease;
+    visibility: hidden;
+}
+.cart_drawer.is-open {
+    transform: translateX(0%);
+    visibility: visible;
+}
+.cart_drawer_header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--_spacing---space--3-16px);
+    padding-top: var(--_spacing---space--4-24px);
+    padding-right: var(--_spacing---space--4-24px);
+    padding-bottom: var(--_spacing---space--4-24px);
+    padding-left: var(--_spacing---space--4-24px);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--_theme---border);
+}
+.cart_drawer_title { margin-top: 0; margin-bottom: 0; }
+.cart_drawer_close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: transparent;
+    color: var(--_theme---text);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: var(--_theme---border);
+    border-right-color: var(--_theme---border);
+    border-bottom-color: var(--_theme---border);
+    border-left-color: var(--_theme---border);
+    border-top-left-radius: var(--radius--round);
+    border-top-right-radius: var(--radius--round);
+    border-bottom-right-radius: var(--radius--round);
+    border-bottom-left-radius: var(--radius--round);
+    cursor: pointer;
+    transition-property: background-color, color;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+.cart_drawer_close:hover,
+.cart_drawer_close:focus-visible {
+    background-color: var(--_theme---background-skeleton);
+}
+.cart_drawer_items {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--_spacing---space--4-24px);
+    flex-grow: 1;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-top: var(--_spacing---space--4-24px);
+    padding-right: var(--_spacing---space--4-24px);
+    padding-bottom: var(--_spacing---space--4-24px);
+    padding-left: var(--_spacing---space--4-24px);
+}
+.cart_item {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    column-gap: var(--_spacing---space--3-16px);
+    padding-bottom: var(--_spacing---space--4-24px);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--_theme---border);
+}
+.cart_item_thumb {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    background-color: var(--_theme---background-skeleton);
+    color: var(--swatch--brand-500);
+    border-top-left-radius: var(--radius--small);
+    border-top-right-radius: var(--radius--small);
+    border-bottom-right-radius: var(--radius--small);
+    border-bottom-left-radius: var(--radius--small);
+    font-weight: var(--_typography---font--primary-bold);
+}
+.cart_item_info {
+    display: flex;
+    flex-direction: column;
+    row-gap: 4px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+.cart_item_name { margin-top: 0; margin-bottom: 0; }
+.cart_item_price { margin-top: 0; margin-bottom: 0; opacity: 0.7; }
+.cart_item_qty {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: var(--_spacing---space--1-8px);
+    margin-top: var(--_spacing---space--1-8px);
+}
+.cart_item_qty_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    background-color: transparent;
+    color: var(--_theme---text);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: var(--_theme---border);
+    border-right-color: var(--_theme---border);
+    border-bottom-color: var(--_theme---border);
+    border-left-color: var(--_theme---border);
+    border-top-left-radius: var(--radius--round);
+    border-top-right-radius: var(--radius--round);
+    border-bottom-right-radius: var(--radius--round);
+    border-bottom-left-radius: var(--radius--round);
+    cursor: pointer;
+    transition-property: background-color, color, border-color;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+.cart_item_qty_btn:hover,
+.cart_item_qty_btn:focus-visible {
+    background-color: var(--swatch--brand-500);
+    color: var(--swatch--brand-text);
+    border-top-color: var(--swatch--brand-500);
+    border-right-color: var(--swatch--brand-500);
+    border-bottom-color: var(--swatch--brand-500);
+    border-left-color: var(--swatch--brand-500);
+}
+.cart_item_qty_value {
+    min-width: 1.5rem;
+    text-align: center;
+    font-weight: var(--_typography---font--primary-medium);
+}
+.cart_item_remove {
+    background-color: transparent;
+    color: var(--_theme---text);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    margin-top: var(--_spacing---space--1-8px);
+    opacity: 0.6;
+    cursor: pointer;
+    text-align: left;
+    text-decoration-line: underline;
+    transition-property: opacity;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+.cart_item_remove:hover,
+.cart_item_remove:focus-visible { opacity: 1; }
+.cart_item_line {
+    margin-left: auto;
+    font-weight: var(--_typography---font--primary-bold);
+    white-space: nowrap;
+}
+.cart_empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    row-gap: var(--_spacing---space--2-12px);
+    padding-top: var(--_spacing---space--8-64px);
+    padding-bottom: var(--_spacing---space--8-64px);
+    text-align: center;
+    opacity: 0.7;
+}
+.cart_drawer_footer {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--_spacing---space--3-16px);
+    padding-top: var(--_spacing---space--4-24px);
+    padding-right: var(--_spacing---space--4-24px);
+    padding-bottom: var(--_spacing---space--4-24px);
+    padding-left: var(--_spacing---space--4-24px);
+    background-color: var(--_theme---background-2);
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--_theme---border);
+}
+.cart_subtotal_row {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--_spacing---space--3-16px);
+}
+.cart_subtotal_label { margin-top: 0; margin-bottom: 0; }
+.cart_subtotal_value { margin-top: 0; margin-bottom: 0; }
+.cart_checkout_btn {
+    display: block;
+    width: 100%;
+    padding-top: 0.875rem;
+    padding-right: 1.5rem;
+    padding-bottom: 0.875rem;
+    padding-left: 1.5rem;
+    background-color: var(--_theme---button-primary--background);
+    color: var(--_theme---button-primary--text);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-top-left-radius: var(--radius--small);
+    border-top-right-radius: var(--radius--small);
+    border-bottom-right-radius: var(--radius--small);
+    border-bottom-left-radius: var(--radius--small);
+    font-weight: var(--_typography---font--primary-medium);
+    text-align: center;
+    cursor: pointer;
+    transition-property: background-color, color;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+.cart_checkout_btn:hover,
+.cart_checkout_btn:focus-visible {
+    background-color: var(--_theme---button-primary--background-hover);
+    color: var(--_theme---button-primary--text-hover);
+}
+.cart_note {
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0.6;
+    text-align: center;
+    transition-property: opacity, color;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+.cart_note.is-flash {
+    opacity: 1;
+    color: var(--swatch--brand-500);
+}
+
+/* ── Shop responsive ── */
+@media (max-width: 991px) {
+    .product_card { flex-basis: calc((100% - var(--site--gutter)) / 2); }
+}
+@media (max-width: 767px) {
+    .product_card { min-width: 13rem; }
+}
+@media (max-width: 478px) {
+    .product_card { flex-basis: 100%; }
+    .cart_drawer { width: 100%; border-left-width: 0; }
+}
+
+/* ── Crop anchors ──
+   Studio photography where the subject sits low in a tall frame (harmonium,
+   cork blocks) loses its subject to a centred cover-crop in square and 4:3
+   slots. Anchor those to the bottom edge. */
+.u-object-bottom {
+    object-position: center bottom;
+}
+
+/* ==========================================================================
+   UPCOMING EVENTS — homepage summary
+   A lighter take on the live site's boxed event list: hairline-separated
+   rows instead of a border around every card, a typographic date lockup
+   instead of a bordered tab, a taller 4:5 thumbnail, and a full-row hover
+   tint. All longhand, Webflow styleLess-safe.
+   ========================================================================== */
+
+.events_upcoming_header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: var(--_spacing---space--2-12px);
+    margin-bottom: var(--_spacing---space--7-48px);
+}
+
+.events_upcoming_list {
+    display: flex;
+    flex-direction: column;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--_theme---border);
+}
+
+/* one event — hairline separated, no box */
+.event_row {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--_spacing---space--5-32px);
+    row-gap: var(--_spacing---space--3-16px);
+    padding-top: var(--_spacing---space--4-24px);
+    padding-right: var(--_spacing---space--3-16px);
+    padding-bottom: var(--_spacing---space--4-24px);
+    padding-left: var(--_spacing---space--3-16px);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--_theme---border);
+    background-color: transparent;
+    transition-property: background-color;
+    transition-duration: 250ms;
+    transition-timing-function: ease;
+}
+.event_row:hover {
+    background-color: var(--_theme---background-2);
+}
+
+/* date lockup — chronology carried by type, not by a box */
+.event_row_date {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    row-gap: 2px;
+    width: 4.75rem;
+}
+.event_row_date_num {
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--swatch--brand-500);
+}
+.event_row_date_month {
+    text-transform: uppercase;
+    letter-spacing: var(--_typography---letter-spacing--wider);
+    opacity: 0.6;
+}
+/* ongoing entries carry a year + status instead of a day + month */
+.event_row_date_num.is-year {
+    font-size: 1.25rem;
+    letter-spacing: 0;
+}
+.event_row_date_month.is-status {
+    font-size: 0.6875rem;
+    letter-spacing: var(--_typography---letter-spacing--wide);
+}
+
+.event_row_thumb_wrap {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    width: 5rem;
+    aspect-ratio: 4 / 5;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    border-top-left-radius: var(--radius--small);
+    border-top-right-radius: var(--radius--small);
+    border-bottom-right-radius: var(--radius--small);
+    border-bottom-left-radius: var(--radius--small);
+    background-color: var(--_theme---background-skeleton);
+}
+.event_row_thumb {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.event_row_body {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 16rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    row-gap: 4px;
+}
+.event_row_tag {
+    text-transform: uppercase;
+    letter-spacing: var(--_typography---letter-spacing--wider);
+    color: var(--swatch--brand-500);
+}
+.event_row_title {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.event_row_meta {
+    opacity: 0.62;
+}
+
+.event_row_action {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    margin-left: auto;
+}
+
+.events_upcoming_footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: var(--_spacing---space--7-48px);
+}
+
+/* ── Upcoming events responsive ── */
+@media (max-width: 991px) {
+    .event_row { column-gap: var(--_spacing---space--4-24px); }
+    .event_row_thumb_wrap { width: 4.25rem; }
+}
+@media (max-width: 767px) {
+    .event_row_body { flex-basis: 100%; }
+    .event_row_action {
+        margin-left: 0;
+        flex-basis: 100%;
+    }
+    .event_row_date { width: 4rem; }
+    .event_row_date_num { font-size: 1.875rem; }
+}
+@media (max-width: 478px) {
+    .event_row_thumb_wrap { width: 3.75rem; }
+    .event_row_date { width: 3.5rem; }
+    .event_row_date_num { font-size: 1.625rem; }
+    .events_upcoming_header { margin-bottom: var(--_spacing---space--6-40px); }
+}
+
+/* ==========================================================================
+   LUMOS RESPONSIVE TIERS — restored
+   ==========================================================================
+   THE BUG: framework.css drives all responsive behaviour through LUMOS's
+   "breakpointless" variables — `display: var(--flex-medium, grid)` on
+   .u-layout (framework.css:1248/1256/1264/1279/1287/6617), plus
+   `--_responsive---{large,medium,small,xsmall}` 1/0 flags that are multiplied
+   into calc() to pick per-tier widths, paddings and radii.
+
+   Those variables are only ever DECLARED inside @container blocks in
+   src/lumos-components.html — a reference file no page links. So every
+   consumer fell back to its desktop value at every width: `.u-layout` stayed
+   `display: grid; grid-template-columns: repeat(2, minmax(0,1fr))` forever.
+   Measured on schedule.html at a 478px viewport: two 239px columns, side by
+   side. 75 .u-layout instances across 8 pages were affected.
+
+   THE FIX: re-declare the same variables as max-width media queries. Ported
+   from lumos-components.html:249-324 verbatim, with LUMOS's container
+   thresholds mapped onto the three breakpoints Webflow allows:
+       LUMOS medium (<50em container) -> 991px  (tablet)
+       LUMOS small  (<35em container) -> 767px  (mobile landscape)
+       LUMOS xsmall (<20em container) -> 478px  (mobile portrait)
+   Declared on :root rather than `*` — custom properties inherit, and unlike
+   the container queries these are viewport-wide, so nothing redeclares them
+   mid-tree. (:root vars go to a CSS embed on Webflow import, as they must.)
+   ========================================================================== */
+
+@media (max-width: 991px) {
+    :root {
+        --_responsive---large: 0;
+        --_responsive---medium: 1;
+        --flex-medium: flex;
+        --none-medium: none;
+        --column-medium: column;
+        --row-medium: row;
+        --start-medium: start;
+        --center-medium: center;
+        --end-medium: end;
+        --first-medium: -1;
+        --last-medium: 1;
+        --unset-medium: unset;
+        --relative-medium: relative;
+    }
+}
+
+@media (max-width: 767px) {
+    :root {
+        --_responsive---medium: 0;
+        --_responsive---small: 1;
+        --flex-small: flex;
+        --none-small: none;
+        --column-small: column;
+        --row-small: row;
+        --start-small: start;
+        --center-small: center;
+        --end-small: end;
+        --first-small: -1;
+        --last-small: 1;
+        --unset-small: unset;
+        --relative-small: relative;
+    }
+}
+
+@media (max-width: 478px) {
+    :root {
+        --_responsive---small: 0;
+        --_responsive---xsmall: 1;
+        --flex-xsmall: flex;
+        --none-xsmall: none;
+        --column-xsmall: column;
+        --row-xsmall: row;
+        --start-xsmall: start;
+        --center-xsmall: center;
+        --end-xsmall: end;
+        --first-xsmall: -1;
+        --last-xsmall: 1;
+        --unset-xsmall: unset;
+        --relative-xsmall: relative;
+    }
+}
+
+/* ==========================================================================
+   RESPONSIVE FIXES — audit 2026-08-25
+   Every rule below is a counter-rule for a defect in the read-only
+   framework.css, or a gap in this file. Longhand only; 991/767/478 only.
+   ========================================================================== */
+
+/* --- Stack order ---------------------------------------------------------
+   framework.css:7798 sets `.about_cta_image { order: -1 }` inside its
+   collapse rule, so when the About-CTA stacks the photo lands ABOVE the
+   heading it belongs to (index "Discover our school", method, school).
+   Reader gets an uncaptioned photo, then the heading. Heading leads. */
+@media (max-width: 991px) {
+    .about_cta_image {
+        order: 0;
+    }
+}
+
+/* --- Forms ---------------------------------------------------------------
+   framework.css:5156 pins the Name/Email + Phone/Subject fieldsets to
+   `minmax(0,1fr) minmax(0,1fr)` with no override anywhere: two 209px inputs
+   at 478px, ~169px of typing area each. One column from mobile landscape. */
+@media (max-width: 767px) {
+    .form_fieldset_list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* --- Card grids ----------------------------------------------------------
+   `justify-content: center` (framework.css:7543) centres a trailing orphan
+   card under the gutter between the two above it. Left-align so a wrapped
+   row still reads as a grid. */
+.feature_cards_grid {
+    justify-content: flex-start;
+}
+
+/* --- Layout shift --------------------------------------------------------
+   The full-bleed photo is lazy-loaded with no width/height and `height:auto`,
+   so the section is 0px tall until it loads, then jumps ~327px. Reserve it. */
+.fullwidth_photo {
+    aspect-ratio: 2560 / 1707;
+}
+
+/* --- Unbreakable strings -------------------------------------------------
+   `info@jivamukticambridge.co.uk` has no break opportunity and pushed past
+   the viewport at 478px (measured x=496 in a 478px viewport on
+   teacher-training). overflow-wrap inherits, so the containers cover their
+   links without needing descendant selectors. */
+.u-rich-text,
+.u-text,
+.footer_address,
+.footer_address_link,
+.footer_link {
+    overflow-wrap: anywhere;
+}
+
+/* --- Anchor targets under the fixed navbar -------------------------------
+   The navbar is `position: fixed` and 116px tall; nothing in src/css set
+   scroll-margin, so every #faq / #privacy / #terms jump parked its heading
+   underneath the bar. */
+[id] {
+    scroll-margin-top: calc(var(--nav--height-total) + 1rem);
+}
+.tab_wrap {
+    scroll-margin-top: calc(var(--nav--height-total) + 2rem);
+}
+
+/* --- Shop ----------------------------------------------------------------
+   The cart button is fixed bottom-right with nothing reserving space, so it
+   covered the last card's Add-to-cart and the first footer row. */
+@media (max-width: 767px) {
+    .shop_grid {
+        padding-bottom: 5.5rem;
+    }
+}
+/* Cards stayed 2-up down to 479px, leaving ~162px of content and clipping
+   the Add-to-cart label (the card is overflow-hidden, so it truncates
+   rather than scrolls). One column from mobile landscape. */
+@media (max-width: 767px) {
+    .product_card {
+        flex-basis: 100%;
+        min-width: 0;
+    }
+}
+.product_card_price {
+    min-width: 0;
+}
+.product_card_footer {
+    flex-wrap: wrap;
+    row-gap: var(--_spacing---space--2-12px);
+}
+/* Filter chips were ~35px tall — under the touch-target minimum. The button's
+   content box compresses the line box, so pad AND set an explicit floor. */
+.shop_filter_chip {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    min-height: 2.75rem;
+}
+
+/* --- Event rows ----------------------------------------------------------
+   At <=767 the body was wrapping too, stranding the date + thumbnail on a
+   line of their own with ~270px of dead gutter at 478px (~530px at 767px).
+   Keep the title beside them; only the CTA needs its own line. */
+@media (max-width: 767px) {
+    .event_row_body {
+        flex-basis: 8rem;
+    }
+}
+
+/* --- Footer --------------------------------------------------------------
+   Link list stayed 1fr 1fr at 478 while everything else went single-column,
+   squeezing "75HR Teacher Training" into a ~65px cell. */
+@media (max-width: 478px) {
+    .footer_nav_list {
+        grid-template-columns: 1fr;
+    }
+}
+/* 15px / 20px tall link rows — under the touch-target minimum. */
+@media (max-width: 767px) {
+    .footer_nav_link,
+    .footer_legal_link {
+        display: block;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+}
+
+/* --- Touch targets in the nav -------------------------------------------- */
+.nav_button_wrap {
+    width: 2.75rem;
+}
+
+/* --- Hero scrim ----------------------------------------------------------
+   The overlay opacity is supplied by an inline `style="--number: 35"`, which
+   the Flowriter converter ignores (Core Rule #4) — on paste the color-mix()
+   becomes invalid, the scrim vanishes and the hero's dark text sits on a
+   bright photo. Key it off the data attribute the markup already carries. */
+.u-overlay[data-number="35"] {
+    --number: 35;
+}
+.u-overlay[data-number="55"] {
+    --number: 55;
+}
+
+/* --- Method: five-tenet pillar images ------------------------------------
+   At 478 the 16/9 image column is ~118px tall with 56px of padding, clipping
+   ~30px off the icon. Let the wrapper size to the icon instead. */
+@media (max-width: 767px) {
+    .method_tenet_image_wrap {
+        height: auto;
+        padding-top: var(--_spacing---space--3-16px);
+        padding-bottom: var(--_spacing---space--3-16px);
+    }
+}
+
+/* --- Method: five-tenet tab strip ----------------------------------------
+   5 tabs x 10rem = 842px of scroll in a 478px strip with no affordance.
+   Narrow the tabs and snap them so the overflow is discoverable. */
+@media (max-width: 767px) {
+    .tab_button_list {
+        scroll-snap-type: x mandatory;
+    }
+    .tab_button_item {
+        min-width: 7rem;
+        scroll-snap-align: start;
+    }
 }
